@@ -1,7 +1,8 @@
 <template>
 	<view class="content">
 		<!-- 单词卡片 -->
-		<view class="word-card">
+		<view class="word-card" :style="{'height': isKeyboardShow ? '200rpx' : '400rpx'}">
+
 			<view class="num">{{num}}</view>
 			<view class="word">{{word}}</view>
 			<view class="translation">{{translation}}</view>
@@ -21,11 +22,15 @@
 		</view>
 		
 		<!-- 按钮组 -->
-		<view class="button-group">
-			<button class="prev-button" @click="prev">上一个</button>
-			<button class="sound-button" @click="pronunciation">发音</button>
-			<button class="save-button" @click="saveAll">保存</button>
-			<button class="next-button" @click="next">下一个</button>
+		<view class="button-group" v-if="!isKeyboardShow">
+			<view class="button-group-g">
+				<button class="sound-button" @click="pronunciation">发音</button>
+				<button class="save-button" @click="saveAll">保存</button>
+			</view>
+			<view class="button-group-g">
+				<button class="prev-button" @click="prev">上一个</button>
+				<button class="next-button" @click="next">下一个</button>
+			</view>
 		</view>
 	</view>
 </template>
@@ -42,8 +47,21 @@ export default {
 				word: '',
 				translation: '',
 				memory: '',
-				ciku_num: 0
+				ciku_num: 0,
+				keyboardHeight: 0, // 键盘高度，0表示键盘隐藏
+				isKeyboardShow: false // 键盘是否显示
 			}
+		},
+		onLoad() {
+			// 监听键盘高度变化
+			uni.onKeyboardHeightChange((res) => {
+				this.keyboardHeight = res.height;
+				this.isKeyboardShow = res.height > 0;
+			});
+		},
+		onUnload() {
+			// 移除键盘监听
+			uni.offKeyboardHeightChange();
 		},
 		onShow() {
 			this.init()
@@ -119,6 +137,7 @@ export default {
 						this.translation=tss[0].translation
 						this.memory=tss[0].memory || ''
 					}
+					await this.pronunciation()
 				} catch (error) {
 					console.error('加载上一个单词失败:', error)
 					uni.showToast({title: '加载失败', icon: 'none'})
@@ -165,6 +184,8 @@ export default {
 						this.translation=tss[0].translation
 						this.memory=tss[0].memory || ''
 					}
+					
+					await this.pronunciation()
 				} catch (error) {
 					console.error('加载下一个单词失败:', error)
 					uni.showToast({title: '加载失败', icon: 'none'})
@@ -264,10 +285,16 @@ export default {
 		right: 0;
 		padding: 20rpx;
 		background-color: var(--bg-primary);
-		display: flex;
 		gap: 20rpx;
 		box-sizing: border-box;
 		box-shadow: var(--shadow-lg);
+	}
+	
+	.button-group .button-group-g{
+		display: flex;
+		flex-direction: row;
+		
+		padding: 10rpx 10rpx;
 	}
 
 	/* 按钮通用样式 */
@@ -278,6 +305,7 @@ export default {
 		border-radius: 10rpx;
 		font-size: 28rpx;
 		color: #fff;
+		margin: 10rpx;
 	}
 
 	/* 按钮颜色样式 */

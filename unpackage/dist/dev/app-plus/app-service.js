@@ -31,6 +31,7 @@ if (uni.restoreGlobal) {
 }
 (function(vue) {
   "use strict";
+  const ON_HIDE = "onHide";
   function formatAppLog(type, filename, ...args) {
     if (uni.__log__) {
       uni.__log__(type, filename, ...args);
@@ -38,6 +39,14 @@ if (uni.restoreGlobal) {
       console[type].apply(console, [...args, filename]);
     }
   }
+  const createLifeCycleHook = (lifecycle, flag = 0) => (hook, target = vue.getCurrentInstance()) => {
+    !vue.isInSSRComponentSetup && vue.injectHook(lifecycle, hook, target);
+  };
+  const onHide = /* @__PURE__ */ createLifeCycleHook(
+    ON_HIDE,
+    1 | 2
+    /* HookFlags.PAGE */
+  );
   const dbName = "word";
   const dbPath = "/storage/emulated/0/Download/word.db";
   const db = {
@@ -101,12 +110,14 @@ if (uni.restoreGlobal) {
       const memory = vue.ref("");
       const current_num = vue.ref(0);
       const positionNum = vue.ref("");
+      const isKeyboardShow = vue.ref(false);
       const save = async () => {
         try {
           let sql = `update canshu set value=${num.value} where name='current_num'`;
           await db.executeSql(sql);
+          formatAppLog("log", "at pages/study/study.vue:87", "---------------保存成功");
         } catch (error) {
-          formatAppLog("error", "at pages/study/study.vue:86", "保存失败:", error);
+          formatAppLog("error", "at pages/study/study.vue:89", "保存失败:", error);
         }
       };
       const init = async () => {
@@ -117,7 +128,7 @@ if (uni.restoreGlobal) {
           num.value = current_num.value;
           await loadWordData(num.value);
         } catch (error) {
-          formatAppLog("error", "at pages/study/study.vue:101", "初始化失败:", error);
+          formatAppLog("error", "at pages/study/study.vue:104", "初始化失败:", error);
         }
       };
       const loadWordData = async (id) => {
@@ -130,7 +141,7 @@ if (uni.restoreGlobal) {
             memory.value = tss[0].memory;
           }
         } catch (error) {
-          formatAppLog("error", "at pages/study/study.vue:116", "加载单词失败:", error);
+          formatAppLog("error", "at pages/study/study.vue:119", "加载单词失败:", error);
         }
       };
       const prev = async () => {
@@ -160,7 +171,7 @@ if (uni.restoreGlobal) {
             innerAudioContext.destroy();
           });
           innerAudioContext.onError((err) => {
-            formatAppLog("error", "at pages/study/study.vue:157", "音频播放失败:", err);
+            formatAppLog("error", "at pages/study/study.vue:160", "音频播放失败:", err);
             uni.showToast({
               title: "发音失败",
               icon: "none"
@@ -168,7 +179,7 @@ if (uni.restoreGlobal) {
             innerAudioContext.destroy();
           });
         } catch (error) {
-          formatAppLog("error", "at pages/study/study.vue:165", "发音功能失败:", error);
+          formatAppLog("error", "at pages/study/study.vue:168", "发音功能失败:", error);
           uni.showToast({
             title: "发音失败",
             icon: "none"
@@ -176,7 +187,7 @@ if (uni.restoreGlobal) {
         }
       };
       const next = async () => {
-        let newNum = num.value + 1;
+        let newNum = parseInt(num.value) + 1;
         num.value = newNum;
         await loadWordData(newNum);
         await pronunciation();
@@ -215,12 +226,21 @@ if (uni.restoreGlobal) {
       };
       vue.onMounted(() => {
         init();
+        uni.onKeyboardHeightChange((res) => {
+          isKeyboardShow.value = res.height > 0;
+        });
       });
       vue.onBeforeUnmount(() => {
         save();
+        uni.offKeyboardHeightChange();
       });
-      const __returned__ = { num, word, translation, memory, current_num, positionNum, save, init, loadWordData, prev, pronunciation, next, goToPosition, ref: vue.ref, onMounted: vue.onMounted, onBeforeUnmount: vue.onBeforeUnmount, onShow: vue.onShow, get db() {
+      onHide(() => {
+        save();
+      });
+      const __returned__ = { num, word, translation, memory, current_num, positionNum, isKeyboardShow, save, init, loadWordData, prev, pronunciation, next, goToPosition, ref: vue.ref, onMounted: vue.onMounted, onBeforeUnmount: vue.onBeforeUnmount, onShow: vue.onShow, get db() {
         return db;
+      }, get onHide() {
+        return onHide;
       } };
       Object.defineProperty(__returned__, "__isScriptSetup", { enumerable: false, value: true });
       return __returned__;
@@ -296,26 +316,29 @@ if (uni.restoreGlobal) {
       ]),
       vue.createElementVNode("view", { class: "control-buttons" }, [
         vue.createElementVNode("view", { class: "buttons-row" }, [
-          vue.createElementVNode("button", {
+          !$setup.isKeyboardShow ? (vue.openBlock(), vue.createElementBlock("button", {
+            key: 0,
             class: "nav-button prev-button",
             onClick: $setup.prev
           }, [
             vue.createElementVNode("text", { class: "button-text" }, "上一个")
-          ]),
-          vue.createElementVNode("button", {
+          ])) : vue.createCommentVNode("v-if", true),
+          !$setup.isKeyboardShow ? (vue.openBlock(), vue.createElementBlock("button", {
+            key: 1,
             class: "nav-button pronunciation-button",
             onClick: $setup.pronunciation
           }, [
             vue.createElementVNode("text", { class: "button-text" }, "发音")
-          ])
+          ])) : vue.createCommentVNode("v-if", true)
         ]),
         vue.createElementVNode("view", { class: "buttons-row" }, [
-          vue.createElementVNode("button", {
+          !$setup.isKeyboardShow ? (vue.openBlock(), vue.createElementBlock("button", {
+            key: 0,
             class: "nav-button next-button",
             onClick: $setup.next
           }, [
             vue.createElementVNode("text", { class: "button-text" }, "下一个")
-          ])
+          ])) : vue.createCommentVNode("v-if", true)
         ])
       ])
     ]);
@@ -412,11 +435,13 @@ if (uni.restoreGlobal) {
         translation: "单词",
         memory: "这是一个单词",
         review_num: 0,
-        showMemory: false,
+        showDetails: true,
+        hasShownDetails: true,
         startNum: "",
         endNum: "",
         gotoPositionNum: 1,
         isRandom: false,
+        isPositionMode: false,
         randomList: [],
         currentRandomIndex: 0
       };
@@ -431,14 +456,24 @@ if (uni.restoreGlobal) {
       onSwitchChange(e) {
         this.isRandom = e.detail.value;
       },
+      togglePositionMode() {
+        this.isPositionMode = !this.isPositionMode;
+        this.hasShownDetails = !this.hasShownDetails;
+      },
       async save() {
         let sql = `update canshu set value=${this.num} where name='review_num'`;
         await db.executeSql(sql);
-        formatAppLog("log", "at pages/review/review.vue:111", "保存复习进度成功");
+        let a = 1;
+        if (this.showDetails == false) {
+          a = 0;
+        }
+        sql = `update canshu set value=${a} where name='review_switch'`;
+        await db.executeSql(sql);
+        formatAppLog("log", "at pages/review/review.vue:116", "保存复习进度成功");
       },
       async init() {
         try {
-          formatAppLog("log", "at pages/review/review.vue:116", "复习页面初始化");
+          formatAppLog("log", "at pages/review/review.vue:121", "复习页面初始化");
           let sql = `select * from canshu where name='review_num'`;
           let result = await db.selectSql(sql);
           if (result && result.length > 0) {
@@ -449,10 +484,23 @@ if (uni.restoreGlobal) {
             this.num = 1;
           }
           await this.showWord(this.num);
-          formatAppLog("log", "at pages/review/review.vue:133", "初始化复习页面成功");
+          sql = `select * from canshu where name='review_switch'`;
+          result = await db.selectSql(sql);
+          formatAppLog("log", "at pages/review/review.vue:139", result);
+          if (result[0].value == 1) {
+            this.hasShownDetails = true;
+            this.showDetails = true;
+          } else {
+            this.hasShownDetails = false;
+            this.showDetails = false;
+          }
+          formatAppLog("log", "at pages/review/review.vue:148", "初始化复习页面成功");
         } catch (error) {
-          formatAppLog("error", "at pages/review/review.vue:135", "初始化复习页面失败:", error);
-          uni.showToast({ title: "初始化失败", icon: "none" });
+          formatAppLog("error", "at pages/review/review.vue:150", "初始化复习页面失败:", error);
+          uni.showToast({
+            title: "初始化失败",
+            icon: "none"
+          });
         }
       },
       async prev() {
@@ -466,15 +514,21 @@ if (uni.restoreGlobal) {
             let range_start = parseInt(this.startNum) || 1;
             if (nextNum < range_start) {
               nextNum = range_start;
-              uni.showToast({ title: "已经是第一个单词了", icon: "none" });
+              uni.showToast({
+                title: "已经是第一个单词了",
+                icon: "none"
+              });
               return;
             }
           }
           this.num = nextNum;
           await this.showWord(nextNum);
         } catch (error) {
-          formatAppLog("error", "at pages/review/review.vue:162", "加载上一个单词失败:", error);
-          uni.showToast({ title: "加载失败", icon: "none" });
+          formatAppLog("error", "at pages/review/review.vue:184", "加载上一个单词失败:", error);
+          uni.showToast({
+            title: "加载失败",
+            icon: "none"
+          });
         }
       },
       async pronunciation() {
@@ -487,7 +541,7 @@ if (uni.restoreGlobal) {
           innerAudioContext.destroy();
         });
         innerAudioContext.onError((err) => {
-          formatAppLog("error", "at pages/review/review.vue:184", "音频播放失败:", err);
+          formatAppLog("error", "at pages/review/review.vue:209", "音频播放失败:", err);
           uni.showToast({
             title: "发音失败",
             icon: "none"
@@ -497,21 +551,43 @@ if (uni.restoreGlobal) {
       },
       async next() {
         try {
-          let nextNum;
+          formatAppLog("log", "at pages/review/review.vue:221", this.showDetails);
+          if (this.isPositionMode) {
+            if (!this.hasShownDetails) {
+              this.showDetails = true;
+              this.hasShownDetails = true;
+              return;
+            } else {
+              this.showDetails = false;
+              this.hasShownDetails = false;
+            }
+          } else {
+            if (this.showDetails) {
+              formatAppLog("log", "at pages/review/review.vue:235", "jinqule");
+              this.showDetails = true;
+              this.hasShownDetails = true;
+            } else {
+              this.showDetails = false;
+              this.hasShownDetails = false;
+            }
+          }
+          let nextNum = 1;
           let ts = parseInt(this.endNum) - parseInt(this.startNum) - this.currentRandomIndex;
-          formatAppLog("log", "at pages/review/review.vue:197", ts);
           if (this.isRandom && ts > 0) {
             this.currentRandomIndex = (this.currentRandomIndex + 1) % this.randomList.length;
             nextNum = this.randomList[this.currentRandomIndex];
           } else {
             this.isRandom = false;
-            nextNum = this.num + 1;
+            nextNum = parseInt(this.num) + 1;
           }
           this.num = nextNum;
           await this.showWord(nextNum);
         } catch (error) {
-          formatAppLog("error", "at pages/review/review.vue:222", "加载下一个单词失败:", error);
-          uni.showToast({ title: "加载失败", icon: "none" });
+          formatAppLog("error", "at pages/review/review.vue:261", "加载下一个单词失败:", error);
+          uni.showToast({
+            title: "加载失败",
+            icon: "none"
+          });
         }
       },
       async chushihua() {
@@ -533,8 +609,11 @@ if (uni.restoreGlobal) {
             await this.showWord(range_start);
           }
         } catch (error) {
-          formatAppLog("error", "at pages/review/review.vue:252", "初始化失败:", error);
-          uni.showToast({ title: "初始化失败", icon: "none" });
+          formatAppLog("error", "at pages/review/review.vue:294", "初始化失败:", error);
+          uni.showToast({
+            title: "初始化失败",
+            icon: "none"
+          });
         }
       },
       // 生成随机数列表
@@ -562,30 +641,46 @@ if (uni.restoreGlobal) {
             this.pronunciation();
           }
         } catch (error) {
-          formatAppLog("error", "at pages/review/review.vue:289", "显示单词失败:", error);
+          formatAppLog("error", "at pages/review/review.vue:337", "显示单词失败:", error);
           uni.showToast({
             title: "获取单词失败",
             icon: "none"
           });
         }
       },
-      // 切换记忆卡片的显示/隐藏
-      toggleMemory() {
-        this.showMemory = !this.showMemory;
+      // 切换详情的显示/隐藏
+      async toggleDetails() {
+        this.showDetails = !this.showDetails;
+        this.hasShownDetails = !this.hasShownDetails;
+        let a = 1;
+        if (this.showDetails == false) {
+          a = 0;
+        }
+        let sql = `update canshu set value=${a} where name='review_switch'`;
+        await db.executeSql(sql);
       },
       // 定位到指定位置
       async gotoPosition() {
         try {
           let position = parseInt(this.gotoPositionNum);
           if (isNaN(position) || position < 1) {
-            uni.showToast({ title: "请输入有效序号", icon: "none" });
+            uni.showToast({
+              title: "请输入有效序号",
+              icon: "none"
+            });
             return;
           }
           await this.showWord(position);
-          uni.showToast({ title: "跳转成功", icon: "success" });
+          uni.showToast({
+            title: "跳转成功",
+            icon: "success"
+          });
         } catch (error) {
-          formatAppLog("error", "at pages/review/review.vue:313", "定位失败:", error);
-          uni.showToast({ title: "定位失败", icon: "none" });
+          formatAppLog("error", "at pages/review/review.vue:374", "定位失败:", error);
+          uni.showToast({
+            title: "定位失败",
+            icon: "none"
+          });
         }
       }
     },
@@ -674,7 +769,10 @@ if (uni.restoreGlobal) {
               /* TEXT */
             )
           ]),
-          vue.createElementVNode("view", { class: "translation-v" }, [
+          $data.showDetails ? (vue.openBlock(), vue.createElementBlock("view", {
+            key: 0,
+            class: "translation-v"
+          }, [
             vue.createElementVNode(
               "text",
               { class: "translation-text" },
@@ -682,12 +780,12 @@ if (uni.restoreGlobal) {
               1
               /* TEXT */
             )
-          ])
+          ])) : vue.createCommentVNode("v-if", true)
         ])
       ]),
       vue.createElementVNode("view", { class: "memory-card" }, [
         vue.createElementVNode("view", { class: "card-content" }, [
-          $data.showMemory ? (vue.openBlock(), vue.createElementBlock(
+          $data.showDetails ? (vue.openBlock(), vue.createElementBlock(
             "text",
             {
               key: 0,
@@ -699,7 +797,7 @@ if (uni.restoreGlobal) {
           )) : (vue.openBlock(), vue.createElementBlock("text", {
             key: 1,
             class: "memory-placeholder"
-          }, '点击"显示记忆"查看记忆方法'))
+          }, '点击"显示详情"查看详情'))
         ])
       ]),
       vue.createElementVNode("view", { class: "button-group" }, [
@@ -716,9 +814,9 @@ if (uni.restoreGlobal) {
             "button",
             {
               class: "nav-button",
-              onClick: _cache[7] || (_cache[7] = (...args) => $options.toggleMemory && $options.toggleMemory(...args))
+              onClick: _cache[7] || (_cache[7] = (...args) => $options.toggleDetails && $options.toggleDetails(...args))
             },
-            vue.toDisplayString($data.showMemory ? "隐藏记忆" : "显示记忆"),
+            vue.toDisplayString($data.showDetails ? "显示模式" : "隐藏模式"),
             1
             /* TEXT */
           )
@@ -727,11 +825,17 @@ if (uni.restoreGlobal) {
           vue.createElementVNode("button", {
             class: "init-button",
             onClick: _cache[8] || (_cache[8] = (...args) => $options.chushihua && $options.chushihua(...args))
-          }, "随机初始化"),
-          vue.createElementVNode("button", {
-            class: "position-button",
-            onClick: _cache[9] || (_cache[9] = (...args) => $options.gotoPosition && $options.gotoPosition(...args))
-          }, "定位")
+          }, "随机排序"),
+          vue.createElementVNode(
+            "button",
+            {
+              class: vue.normalizeClass(["position-mode-btn", { "active": $data.isPositionMode }]),
+              onClick: _cache[9] || (_cache[9] = (...args) => $options.togglePositionMode && $options.togglePositionMode(...args))
+            },
+            vue.toDisplayString($data.isPositionMode ? "隐藏模式：开" : "隐藏模式：关"),
+            3
+            /* TEXT, CLASS */
+          )
         ]),
         vue.createElementVNode("button", {
           class: "next-button",
@@ -749,8 +853,21 @@ if (uni.restoreGlobal) {
         word: "",
         translation: "",
         memory: "",
-        ciku_num: 0
+        ciku_num: 0,
+        keyboardHeight: 0,
+        // 键盘高度，0表示键盘隐藏
+        isKeyboardShow: false
+        // 键盘是否显示
       };
+    },
+    onLoad() {
+      uni.onKeyboardHeightChange((res) => {
+        this.keyboardHeight = res.height;
+        this.isKeyboardShow = res.height > 0;
+      });
+    },
+    onUnload() {
+      uni.offKeyboardHeightChange();
     },
     onShow() {
       this.init();
@@ -794,7 +911,7 @@ if (uni.restoreGlobal) {
             this.memory = tss[0].memory || "";
           }
         } catch (error) {
-          formatAppLog("error", "at pages/word/word.vue:96", "初始化单词页面失败:", error);
+          formatAppLog("error", "at pages/word/word.vue:114", "初始化单词页面失败:", error);
           uni.showToast({ title: "初始化失败", icon: "none" });
         }
       },
@@ -816,8 +933,9 @@ if (uni.restoreGlobal) {
             this.translation = tss[0].translation;
             this.memory = tss[0].memory || "";
           }
+          await this.pronunciation();
         } catch (error) {
-          formatAppLog("error", "at pages/word/word.vue:123", "加载上一个单词失败:", error);
+          formatAppLog("error", "at pages/word/word.vue:142", "加载上一个单词失败:", error);
           uni.showToast({ title: "加载失败", icon: "none" });
         }
       },
@@ -832,7 +950,7 @@ if (uni.restoreGlobal) {
           innerAudioContext.destroy();
         });
         innerAudioContext.onError((err) => {
-          formatAppLog("error", "at pages/word/word.vue:146", "音频播放失败:", err);
+          formatAppLog("error", "at pages/word/word.vue:165", "音频播放失败:", err);
           uni.showToast({
             title: "发音失败",
             icon: "none"
@@ -852,8 +970,9 @@ if (uni.restoreGlobal) {
             this.translation = tss[0].translation;
             this.memory = tss[0].memory || "";
           }
+          await this.pronunciation();
         } catch (error) {
-          formatAppLog("error", "at pages/word/word.vue:169", "加载下一个单词失败:", error);
+          formatAppLog("error", "at pages/word/word.vue:190", "加载下一个单词失败:", error);
           uni.showToast({ title: "加载失败", icon: "none" });
         }
       }
@@ -861,29 +980,38 @@ if (uni.restoreGlobal) {
   };
   function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock("view", { class: "content" }, [
-      vue.createElementVNode("view", { class: "word-card" }, [
-        vue.createElementVNode(
-          "view",
-          { class: "num" },
-          vue.toDisplayString($data.num),
-          1
-          /* TEXT */
-        ),
-        vue.createElementVNode(
-          "view",
-          { class: "word" },
-          vue.toDisplayString($data.word),
-          1
-          /* TEXT */
-        ),
-        vue.createElementVNode(
-          "view",
-          { class: "translation" },
-          vue.toDisplayString($data.translation),
-          1
-          /* TEXT */
-        )
-      ]),
+      vue.createElementVNode(
+        "view",
+        {
+          class: "word-card",
+          style: vue.normalizeStyle({ "height": $data.isKeyboardShow ? "200rpx" : "400rpx" })
+        },
+        [
+          vue.createElementVNode(
+            "view",
+            { class: "num" },
+            vue.toDisplayString($data.num),
+            1
+            /* TEXT */
+          ),
+          vue.createElementVNode(
+            "view",
+            { class: "word" },
+            vue.toDisplayString($data.word),
+            1
+            /* TEXT */
+          ),
+          vue.createElementVNode(
+            "view",
+            { class: "translation" },
+            vue.toDisplayString($data.translation),
+            1
+            /* TEXT */
+          )
+        ],
+        4
+        /* STYLE */
+      ),
       vue.createElementVNode("view", { class: "memory-card" }, [
         vue.createElementVNode("view", { class: "card-title" }, "记忆方法"),
         vue.createElementVNode("view", { class: "memory-input" }, [
@@ -903,24 +1031,31 @@ if (uni.restoreGlobal) {
           ])
         ])
       ]),
-      vue.createElementVNode("view", { class: "button-group" }, [
-        vue.createElementVNode("button", {
-          class: "prev-button",
-          onClick: _cache[1] || (_cache[1] = (...args) => $options.prev && $options.prev(...args))
-        }, "上一个"),
-        vue.createElementVNode("button", {
-          class: "sound-button",
-          onClick: _cache[2] || (_cache[2] = (...args) => $options.pronunciation && $options.pronunciation(...args))
-        }, "发音"),
-        vue.createElementVNode("button", {
-          class: "save-button",
-          onClick: _cache[3] || (_cache[3] = (...args) => $options.saveAll && $options.saveAll(...args))
-        }, "保存"),
-        vue.createElementVNode("button", {
-          class: "next-button",
-          onClick: _cache[4] || (_cache[4] = (...args) => $options.next && $options.next(...args))
-        }, "下一个")
-      ])
+      !$data.isKeyboardShow ? (vue.openBlock(), vue.createElementBlock("view", {
+        key: 0,
+        class: "button-group"
+      }, [
+        vue.createElementVNode("view", { class: "button-group-g" }, [
+          vue.createElementVNode("button", {
+            class: "sound-button",
+            onClick: _cache[1] || (_cache[1] = (...args) => $options.pronunciation && $options.pronunciation(...args))
+          }, "发音"),
+          vue.createElementVNode("button", {
+            class: "save-button",
+            onClick: _cache[2] || (_cache[2] = (...args) => $options.saveAll && $options.saveAll(...args))
+          }, "保存")
+        ]),
+        vue.createElementVNode("view", { class: "button-group-g" }, [
+          vue.createElementVNode("button", {
+            class: "prev-button",
+            onClick: _cache[3] || (_cache[3] = (...args) => $options.prev && $options.prev(...args))
+          }, "上一个"),
+          vue.createElementVNode("button", {
+            class: "next-button",
+            onClick: _cache[4] || (_cache[4] = (...args) => $options.next && $options.next(...args))
+          }, "下一个")
+        ])
+      ])) : vue.createCommentVNode("v-if", true)
     ]);
   }
   const PagesWordWord = /* @__PURE__ */ _export_sfc(_sfc_main$1, [["render", _sfc_render], ["__file", "F:/Code/uniapp/记单词/jidanci/pages/word/word.vue"]]);
@@ -936,9 +1071,10 @@ if (uni.restoreGlobal) {
         await this.ts("ciku_num", "1");
         await this.ts("review_num", "1");
         await this.ts("dark", "0");
-        formatAppLog("log", "at App.vue:16", "配置表初始化成功");
+        await this.ts("review_switch", "1");
+        formatAppLog("log", "at App.vue:17", "配置表初始化成功");
       } catch (error) {
-        formatAppLog("error", "at App.vue:18", "初始化失败:", error);
+        formatAppLog("error", "at App.vue:19", "初始化失败:", error);
       }
     },
     methods: {
@@ -952,7 +1088,7 @@ if (uni.restoreGlobal) {
             return 0;
           }
         } catch (error) {
-          formatAppLog("error", "at App.vue:32", "配置操作失败:", error);
+          formatAppLog("error", "at App.vue:33", "配置操作失败:", error);
         }
       }
     }

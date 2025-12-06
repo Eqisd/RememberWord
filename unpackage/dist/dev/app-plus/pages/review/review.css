@@ -14,9 +14,9 @@
 		margin-bottom: 0.625rem;
 		border-radius: 0.3125rem;
 		box-shadow: var(--shadow-lg);
-} 
+}
 
-	
+
 
 	/* 输入行 */
 .input-row {
@@ -69,6 +69,20 @@ uni-input {
 		/* padding: 0 20rpx; */
 }
 
+	/* 定位模式按钮 */
+.position-mode-btn {
+		flex: none;
+		min-width: 5rem;
+		font-size: 0.75rem;
+		background-color: #6c757d;
+		border-radius: 0.3125rem;
+		transition: all 0.3s;
+}
+.position-mode-btn.active {
+		background-color: #28a745;
+		color: white;
+}
+
 	/* 卡片通用样式 */
 .word-card {
 		height: 9.375rem;
@@ -78,7 +92,7 @@ uni-input {
 		border-radius: 0.3125rem;
 		box-shadow: var(--shadow-lg);
 }
-.memory-card{
+.memory-card {
 		height: 10.9375rem;
 		background-color: var(--bg-primary);
 		padding: 0.625rem;
@@ -86,7 +100,7 @@ uni-input {
 		border-radius: 0.3125rem;
 		box-shadow: var(--shadow-lg);
 }
-	
+
 	/* 单词编号 */
 .num {
 		font-size: 0.875rem;
@@ -96,7 +110,7 @@ uni-input {
 	/* 卡片内容 */
 .card-content {
 		text-align: center;
-		padding:0;
+		padding: 0;
 }
 
 	/* 单词文本 */
@@ -105,9 +119,10 @@ uni-input {
 		font-weight: bold;
 		color: var(--text-primary);
 }
-.translation-v{
+.translation-v {
 		margin-top: 0.9375rem;
 }
+
 	/* 翻译文本 */
 .translation-text {
 		font-size: 1.125rem;
@@ -184,7 +199,7 @@ uni-button {
 		/* line-height: -10rpx; */
 		height: 4.6875rem;
 }
-.jump_btn{
+.jump_btn {
 		height: 2.5rem;
-		margin: 0.9375rem;
+		margin: 0.625rem;
 }

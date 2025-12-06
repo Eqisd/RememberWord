@@ -44,12 +44,12 @@
 		<view class="control-buttons">
 			<!-- 第一行：上一个 + 发音 -->
 			<view class="buttons-row">
-				<button class="nav-button prev-button" @click="prev">
+				<button v-if="!isKeyboardShow" class="nav-button prev-button" @click="prev">
 					
 					<text class="button-text">上一个</text>
 				</button>
 				
-				<button class="nav-button pronunciation-button" @click="pronunciation">
+				<button v-if="!isKeyboardShow" class="nav-button pronunciation-button" @click="pronunciation">
 					
 					<text class="button-text">发音</text>
 				</button>
@@ -57,7 +57,7 @@
 			
 			<!-- 第二行：下一个 -->
 			<view class="buttons-row">
-				<button class="nav-button next-button" @click="next">
+				<button v-if="!isKeyboardShow" class="nav-button next-button" @click="next">
 					<text class="button-text">下一个</text>
 				</button>
 			</view>
@@ -68,6 +68,7 @@
 <script setup>
 	import { ref, onMounted, onBeforeUnmount, onShow } from 'vue'
 	import db from '../../utils/db'
+import { onHide } from '@dcloudio/uni-app'
 	
 	// 响应式数据
 	const num = ref(1)
@@ -76,12 +77,14 @@
 	const memory = ref('')
 	const current_num = ref(0)
 	const positionNum = ref('')
+	const isKeyboardShow = ref(false)
 	
 	// 保存当前进度
 	const save = async () => {
 		try {
 			let sql = `update canshu set value=${num.value} where name='current_num'`
 			await db.executeSql(sql)
+			console.log('---------------保存成功')
 		} catch (error) {
 			console.error('保存失败:', error)
 		}
@@ -172,7 +175,7 @@
 	
 	// 下一个单词
 	const next = async () => {
-		let newNum = num.value + 1
+		let newNum = parseInt(num.value) + 1
 		num.value = newNum
 		await loadWordData(newNum)
 		await pronunciation()
@@ -218,11 +221,25 @@
 	// 生命周期钩子
 	onMounted(() => {
 		init()
+		
+		// 添加键盘高度变化监听
+		uni.onKeyboardHeightChange((res) => {
+			isKeyboardShow.value = res.height > 0
+		})
 	})
 	
 	onBeforeUnmount(() => {
 		save()
+		
+		// 移除键盘高度变化监听
+		uni.offKeyboardHeightChange()
 	})
+	
+	onHide(()=>{
+		save()
+	})
+	
+	
 </script>
 
 <style scoped>
@@ -298,7 +315,7 @@
 		padding: 20rpx 0;
 		border-top: 2rpx solid #eee;
 		border-bottom: 2rpx solid #eee;
-		height: 250rpx;
+		height: 200rpx;
 		display: flex;
 		justify-content: center;
 		align-items: center;
@@ -319,7 +336,7 @@
 		border-radius: 12rpx;
 		border-left: 6rpx solid var(--primary-color);
 		
-		height: 350rpx;
+		height: 300rpx;
 		display: flex;
 		justify-content: center;
 		align-items: center;

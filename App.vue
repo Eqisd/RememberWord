@@ -13,6 +13,7 @@ export default {
 			await this.ts('ciku_num','1');
 			await this.ts('review_num','1');
 			await this.ts('dark','0'); // 默认关闭夜间模式
+			await this.ts('review_switch','1'); // 复习显示隐藏按钮
 			console.log('配置表初始化成功');
 		} catch (error) {
 			console.error('初始化失败:', error);
