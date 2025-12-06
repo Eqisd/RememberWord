@@ -1,0 +1,18 @@
+{
+  "name": "jidanci",
+  "version": "1.0.0",
+  "description": "记单词小程序",
+  "scripts": {
+    "dev:h5": "uni -p h5",
+    "dev:mp-weixin": "uni -p mp-weixin",
+    "build:h5": "uni build -p h5",
+    "build:mp-weixin": "uni build -p mp-weixin"
+  },
+  "dependencies": {
+    "@dcloudio/uni-app": "2.0.2-4080420251103001",
+    "@dcloudio/uni-ui": "^1.4.0"
+  },
+  "devDependencies": {
+    "@dcloudio/uni-cli": "2.0.2-4080420251103001"
+  }
+}

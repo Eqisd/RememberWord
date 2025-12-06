@@ -1,0 +1,66 @@
+{
+	"pages": [ 
+		{
+			"path": "pages/study/study",
+			"style": {
+				"navigationBarTitleText": "学习"
+			}
+		},
+		{
+			"path": "pages/review/review",
+			"style": {
+				"navigationBarTitleText": "复习",
+				"navigationBarRightButtonText": "夜间模式",
+				"navigationBarRightButtonStyle": "dark"
+			}
+		},
+		{
+			"path": "pages/word/word",
+			"style": {
+				"navigationBarTitleText": "词库"
+			}
+		}
+	],
+	"globalStyle": {
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "单词记忆",
+		"navigationBarBackgroundColor": "#F8F8F8",
+		"backgroundColor": "#F8F8F8",
+		"app-plus": {
+			"softinputMode": "adjustResize",
+			"animation": {
+				"animationType": "slide-in-right",
+				"animationDuration": 300,
+				"animationTimingFunction": "ease-in-out"
+			}
+		}
+	},
+	"tabBar": {
+		"color": "#8A8A8A",
+		"selectedColor": "#52C41A",
+		"backgroundColor": "#FFFFFF",
+		"borderStyle": "black",
+		"list": [
+			{
+				"pagePath": "pages/study/study",
+				"text": "学习",
+				"iconPath": "static/tabbar/word.svg",
+				"selectedIconPath": "static/tabbar/word-active.svg"
+			},
+			{
+				"pagePath": "pages/review/review",
+				"text": "复习",
+				"iconPath": "static/tabbar/review.svg",
+				"selectedIconPath": "static/tabbar/review-active.svg"
+			},
+			{
+				"pagePath": "pages/word/word",
+				"text": "词库",
+				"iconPath": "static/tabbar/word.svg",
+				"selectedIconPath": "static/tabbar/word-active.svg"
+			}
+	
+		]
+	},
+	"uniIdRouter": {}
+}

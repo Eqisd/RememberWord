@@ -1,0 +1,118 @@
+
+	/* 主容器 */
+.content {
+		min-height: 100vh;
+		padding: 0.625rem;
+		box-sizing: border-box;
+		background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+}
+
+	/* 单词卡片 */
+.word-card {
+		background-color: var(--bg-primary);
+		height: 12.5rem;
+		padding: 0.625rem;
+		margin-bottom: 0.625rem;
+		border-radius: 0.3125rem;
+		box-shadow: var(--shadow-lg);
+		text-align: center;
+}
+
+	/* 单词编号 */
+.num {
+		font-size: 0.875rem;
+		color: var(--text-tertiary);
+		margin-bottom: 0.3125rem;
+}
+
+	/* 单词 */
+.word {
+		font-size: 1.875rem;
+		font-weight: bold;
+		color: var(--text-primary);
+		margin-bottom: 0.625rem;
+}
+
+	/* 翻译 */
+.translation {
+		font-size: 1.125rem;
+		color: var(--text-secondary);
+		line-height: 1.4;
+}
+
+	/* 记忆方法输入卡片 */
+.memory-card {
+		background-color: var(--bg-primary);
+		padding: 0.625rem;
+		margin-bottom: 3.125rem;
+		border-radius: 0.3125rem;
+		box-shadow: var(--shadow-lg);
+}
+
+	/* 卡片标题 */
+.card-title {
+		font-size: 1rem;
+		font-weight: bold;
+		color: var(--text-primary);
+		margin-bottom: 0.625rem;
+		padding-bottom: 0.3125rem;
+		border-bottom: 0.03125rem solid var(--border-light);
+		text-align: center;
+}
+
+	/* 记忆方法输入框 */
+.memory-textarea {
+		height: 10.9375rem;
+		width: 100%;
+		border: 0.0625rem solid var(--border-medium);
+		border-radius: 0.3125rem;
+		padding: 0.625rem;
+		font-size: 1rem;
+		color: var(--text-primary);
+		min-height: 6.25rem;
+		box-sizing: border-box;
+		background-color: var(--bg-primary);
+}
+uni-button {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+}
+
+	/* 按钮容器 */
+.button-group {
+		position: fixed;
+		bottom: 0;
+		left: 0;
+		right: 0;
+		padding: 0.625rem;
+		background-color: var(--bg-primary);
+		display: flex;
+		gap: 0.625rem;
+		box-sizing: border-box;
+		box-shadow: var(--shadow-lg);
+}
+
+	/* 按钮通用样式 */
+.button-group uni-button {
+		flex: 1;
+		height: 3.125rem;
+		border: none;
+		border-radius: 0.3125rem;
+		font-size: 0.875rem;
+		color: #fff;
+}
+
+	/* 按钮颜色样式 */
+.prev-button {
+			background-color: #007aff;
+}
+.sound-button {
+			background-color: #5856d6;
+}
+.save-button {
+			background-color: #34c759;
+}
+.next-button {
+			background-color: #ff9500;
+}
